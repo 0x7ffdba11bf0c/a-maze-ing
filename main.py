@@ -1,9 +1,11 @@
 from window import Window
 from color import Color
+from maze import MazeManager
 
 
 def init_window():
-    MAZE: list[list[int]] = [
+    maze_manager: MazeManager = MazeManager()
+    maze_manager.current_maze = [
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
         [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1],
@@ -53,7 +55,8 @@ def init_window():
 
     window: Window = Window(600, 650, "A-Maze-ing")
     window.draw_outline(10, 10, 580, 5, Color.WHITE)
-    window.draw_maze(MAZE, Color.WHITE, )
+    window.draw_maze(maze_manager.current_maze, Color.WHITE)
+    window.maze_manager = maze_manager
     window.run()
 
 
