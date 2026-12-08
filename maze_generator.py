@@ -69,16 +69,3 @@ class MatriceGenerator():
         matrice[self._entryy][self._entryx] = 2
         matrice[self._exity][self._exitx] = 3
         return matrice
-
-
-def main() -> None:
-    seed: int = int(input("veuillez entrer la seed de votre maze: "))
-    width: int = 20
-    lenght: int = 15
-    entry: tuple[int, int] = (0,0)
-    exit: tuple[int, int] = (19, 14)
-    matrice = MatriceGenerator(entry, exit).new_matrice(lenght, width, seed)
-    MazeGenerator().print_maze(matrice)
-
-if __name__ == "__main__":
-    main()
