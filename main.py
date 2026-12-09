@@ -1,6 +1,7 @@
 from window import Window
 from color import Color
 from maze import MazeManager
+from maze_generator import MazeGenerator, MatriceGenerator
 
 
 def init_window():
@@ -59,5 +60,17 @@ def init_window():
     window.run()
 
 
-if __name__ == '__main__':
+def main():
+    seed: int = int(input("veuillez entrer la seed de votre maze: "))
+    width: int = 20
+    lenght: int = 15
+    entry: tuple[int, int] = (0,0)
+    exit: tuple[int, int] = (19, 14)
+    maze_manager: MazeManager = MazeManager()
+    maze_manager.current_maze = MatriceGenerator(entry, exit).new_matrice(lenght, width, seed)
+    MazeGenerator().print_maze(maze_manager.current_maze)
     init_window()
+
+
+if __name__ == '__main__':
+    main()
