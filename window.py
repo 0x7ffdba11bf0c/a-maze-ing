@@ -11,8 +11,15 @@ class Window:
     width: int
     height: int
     colors: list[int]
+    path_colors: list[int]
     color_index: int
     maze_manager: MazeManager
+    path_showed: bool
+    path: list[tuple[int, int]] | None
+    start: tuple[int, int]
+    start_color: int
+    end: tuple[int, int]
+    end_color: int
 
     class MazeInfo:
         def __init__(self, x: int, y: int, size: int, thickness: int) -> None:
@@ -22,7 +29,9 @@ class Window:
             self.thickness = thickness
     maze_info: MazeInfo
 
-    def __init__(self, width: int, height: int, window_name: str) -> None:
+    def __init__(self, width: int, height: int, window_name: str,
+                 start: tuple[int, int], end: tuple[int, int],
+                 x: int, y: int, size: int, thickness: int) -> None:
         self.width = width
         self.height = height
         self.w = Mlx()
@@ -32,11 +41,19 @@ class Window:
         self.w.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
         self.w.mlx_key_hook(self.win_ptr, self.on_key, None)
         self.colors = [Color.WHITE, Color.RED, Color.BLUE, Color.GREEN]
+        self.path_colors = [Color.rgb(200, 200, 200), Color.rgb(200, 0, 0),
+                            Color.rgb(0, 0, 200), Color.rgb(0, 200, 0)]
         self.color_index = 0
         self.maze_manager = MazeManager()
+        self.maze_info = self.MazeInfo(x, y, size, thickness)
+        self.path_showed = False
+        self.path = None
+        self.start = start
+        self.start_color = Color.rgb(200, 100, 0)
+        self.end = end
+        self.end_color = Color.rgb(150, 200, 0)
 
     def run(self) -> None:
-        #  self.w.mlx_loop_hook(self.mlx_ptr, self.update, None)
         self.w.mlx_loop(self.mlx_ptr)
 
     def _swap_rb(self, color: int) -> int:
@@ -71,71 +88,83 @@ class Window:
         inputs: str = "1: regen      2: path      3: color      4: quit"
         self.draw_text(50, 600, color, inputs)
 
-    def get_cell_size(self, maze: list[list[int]], margin: int = 0) -> int:
-        width_x = self._get_border_width(self.maze_info.x,
-                                         self.maze_info.thickness,
-                                         self.maze_info.size, margin)
-
-        width_y = self._get_border_width(self.maze_info.y,
-                                         self.maze_info.thickness,
-                                         self.maze_info.size, margin)
-
-        return min(width_x // len(maze[0]), width_y // len(maze))
-
     def _get_border_width(self, thickness: int, size: int) -> int:
         return size - 2 * thickness
 
-    def _get_margin(self, inner: int, maze_w: int, maze_h: int) -> int:
-        reste_x = inner - maze_w
-        reste_y = inner - maze_h
-        margin_x = reste_x // 2
-        margin_y = reste_y // 2
-        return min(margin_x, margin_y)
-
-    def draw_maze(self, maze: list[list[int]], color: int) -> None:
+    def _cell_rect(self, x: int, y: int, rows: int,
+                   cols: int) -> tuple[int, int, int, int]:
         info = self.maze_info
-        rows, cols = len(maze), len(maze[0])
         inner = self._get_border_width(info.thickness, info.size)
         origin_x = info.x + info.thickness
         origin_y = info.y + info.thickness
+        left = origin_x + x * inner // cols
+        right = origin_x + (x + 1) * inner // cols
+        top = origin_y + y * inner // rows
+        bottom = origin_y + (y + 1) * inner // rows
+        return left, top, right - left, bottom - top
+
+    def draw_maze(self, maze: list[list[int]], color: int) -> None:
+        rows, cols = len(maze), len(maze[0])
         for y in range(rows):
-            top = origin_y + y * inner // rows
-            bottom = origin_y + (y + 1) * inner // rows
             for x in range(cols):
                 if maze[y][x] == 1:
-                    left = origin_x + x * inner // cols
-                    right = origin_x + (x + 1) * inner // cols
-                    self.draw_rect(left, top, right - left,
-                                   bottom - top, color)
-
-    #  def refresh(self) -> None:
-    #      pass
-
-    #  def update(self, param: Any) -> None:
-    #      self.refresh()
+                    self.draw_rect(*self._cell_rect(x, y, rows, cols), color)
 
     def on_close(self, param: Any) -> None:
         self.w.mlx_loop_exit(self.mlx_ptr)
 
-    def get_current_color(self) -> int:
+    def get_color(self) -> int:
         return self.colors[self.color_index]
+
+    def get_path_color(self) -> int:
+        return self.path_colors[self.color_index]
 
     def next_color(self) -> None:
         self.color_index = (self.color_index + 1) % len(self.colors)
 
+    def _draw_marker(self, x: int, y: int, color: int) -> None:
+        maze = self.maze_manager.current_maze
+        left, top, w, h = self._cell_rect(x, y, len(maze), len(maze[0]))
+        inset = max(1, min(w, h) // 4)
+        self.draw_rect(left + inset, top + inset,
+                       w - 2 * inset, h - 2 * inset, color)
+
+    def draw_path(self, path: list[tuple[int, int]]) -> None:
+        color = self.get_path_color() if self.path_showed else Color.BLACK
+        for x, y in path:
+            self._draw_marker(x, y, color)
+
+    def draw_start_and_end(self) -> None:
+        cells: list[tuple[int, int, int]] = [(*self.start, self.start_color),
+                                             (*self.end, self.end_color)]
+        for x, y, color in cells:
+            self._draw_marker(x, y, color)
+
+    def draw_all(self) -> None:
+        self.draw_outline(self.maze_info.x, self.maze_info.y,
+                          self.maze_info.size, self.maze_info.thickness,
+                          self.get_color())
+        self.draw_maze(self.maze_manager.current_maze,
+                       self.get_color())
+        self.draw_start_and_end()
+        if self.path_showed:
+            self.draw_path(self.path)
+
     def on_key(self, keycode: int, param: Any) -> None:
         if keycode == 49:
             print("1")
+            self.path = None
+            self.path_showed = False
             #  maze_manager.generate_maze()
         elif keycode == 50:
-            print("2")
+            if self.path is None:
+                self.path = self.maze_manager.solve(self.start,
+                                                    self.end)
+            self.path_showed = not self.path_showed
+            self.draw_path(self.path)
         elif keycode == 51:
             self.w.mlx_clear_window(self.mlx_ptr, self.win_ptr)
             self.next_color()
-            self.draw_outline(self.maze_info.x, self.maze_info.y,
-                              self.maze_info.size, self.maze_info.thickness,
-                              self.get_current_color())
-            self.draw_maze(self.maze_manager.current_maze,
-                           self.get_current_color())
+            self.draw_all()
         elif keycode == 52:
             self.w.mlx_loop_exit(self.mlx_ptr)
