@@ -48,23 +48,7 @@ class MatriceGenerator():
         for y in range(lenght):
             row = []
             for x in range(width):
-                if x == 0 or y == 0 or x == width - 1 or y == lenght - 1:
-                    row.append(1)
-                elif x == 1 or y == 1 or x == width - 2 or y == lenght - 2:
-                    value = random.randint(0, 100)
-                    if value % 10 == 0:
-                        row.append(1)
-                    else:
-                        row.append(0)
-                else:
-#                   algo de backtracking pour les murs et choix en fonction de 
-#                   config.txt (deadend active ou non, maze parfait ou non)
-#                   a faire. Pour l'instant c du random 100%
-                    value = random.randint(0, 100)
-                    if value % 3 == 0:
-                        row.append(1)
-                    else:
-                        row.append(0)
+                row.append(1)
             matrice.append(row)
         matrice[self._entryy][self._entryx] = 2
         matrice[self._exity][self._exitx] = 3
