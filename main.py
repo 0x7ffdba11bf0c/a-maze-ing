@@ -53,8 +53,7 @@ def init_window():
         [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     ]
 
-    window: Window = Window(600, 650, "A-Maze-ing", (1, 1), (43, 43))
-    window.draw_outline(10, 10, 580, 5, Color.WHITE)
+    window: Window = Window(600, 650, "A-Maze-ing", (1, 1), (43, 43), 10, 10, 580, 5)
     window.maze_manager = maze_manager
     window.draw_all()
     window.run()

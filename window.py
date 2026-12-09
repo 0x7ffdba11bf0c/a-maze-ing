@@ -30,7 +30,8 @@ class Window:
     maze_info: MazeInfo
 
     def __init__(self, width: int, height: int, window_name: str,
-                 start: tuple[int, int], end: tuple[int, int]) -> None:
+                 start: tuple[int, int], end: tuple[int, int],
+                 x: int, y: int, size: int, thickness: int) -> None:
         self.width = width
         self.height = height
         self.w = Mlx()
@@ -44,6 +45,7 @@ class Window:
                             Color.rgb(0, 0, 200), Color.rgb(0, 200, 0)]
         self.color_index = 0
         self.maze_manager = MazeManager()
+        self.maze_info = self.MazeInfo(x, y, size, thickness)
         self.path_showed = False
         self.path = None
         self.start = start
@@ -132,13 +134,13 @@ class Window:
         for x, y in path:
             self._draw_marker(x, y, color)
 
-    def draw_start_and_end(self):
+    def draw_start_and_end(self) -> None:
         cells: list[tuple[int, int, int]] = [(*self.start, self.start_color),
                                              (*self.end, self.end_color)]
         for x, y, color in cells:
             self._draw_marker(x, y, color)
 
-    def draw_all(self):
+    def draw_all(self) -> None:
         self.draw_outline(self.maze_info.x, self.maze_info.y,
                           self.maze_info.size, self.maze_info.thickness,
                           self.get_color())
@@ -151,6 +153,8 @@ class Window:
     def on_key(self, keycode: int, param: Any) -> None:
         if keycode == 49:
             print("1")
+            self.path = None
+            self.path_showed = False
             #  maze_manager.generate_maze()
         elif keycode == 50:
             if self.path is None:
