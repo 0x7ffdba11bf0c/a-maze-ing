@@ -109,8 +109,10 @@ class Window:
             for x in range(cols):
                 if maze[y][x] == 1:
                     self.draw_rect(*self._cell_rect(x, y, rows, cols), color)
-                elif maze[y][x] > 1:
+                elif maze[y][x] == 2:
                     self._draw_marker(x, y, self.start_color)
+                elif maze[y][x] == 3:
+                    self._draw_marker(x, y, self.end_color)
 
     def on_close(self, param: Any) -> None:
         self.w.mlx_loop_exit(self.mlx_ptr)
@@ -167,6 +169,13 @@ class Window:
                 print(self.path)
             self.path_showed = not self.path_showed
             self.draw_path(self.path)
+            sx, sy = self.start
+            ex, ey = self.end
+            m = self.maze_manager.current_maze
+            print("start:", self.start, "->", m[sy][sx])   # doit afficher 2
+            print("end:", self.end, "->", m[ey][ex])       # doit afficher 3
+            print("taille grille:", len(m[0]), "x", len(m))
+            print("longueur chemin:", len(self.path))
         elif keycode == 51:
             self.w.mlx_clear_window(self.mlx_ptr, self.win_ptr)
             self.next_color()
