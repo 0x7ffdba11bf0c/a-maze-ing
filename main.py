@@ -1,10 +1,11 @@
 from window import Window
-from color import Color
+# from color import Color
 from maze import MazeManager
 from test import MazeGenerator, MatriceGenerator
 
 
-def init_window(maze: list[list[int]], start: tuple[int, int], end: tuple[int, int]):
+def init_window(maze: list[list[int]], start: tuple[int, int],
+                end: tuple[int, int]):
     maze_manager: MazeManager = MazeManager()
     maze_manager.current_maze = maze
 
@@ -14,7 +15,7 @@ def init_window(maze: list[list[int]], start: tuple[int, int], end: tuple[int, i
     window.run()
 
 
-def main() -> None:
+def cli() -> None:
     try:
         seed = int(input("Entrez votre seed: "))
     except ValueError as err:
@@ -26,9 +27,33 @@ def main() -> None:
     lenght = 20  # y
     entry = (0, 0)  # (x, y)
     exit = (width - 1, lenght - 1)  # (x, y)
+    print_path: bool = False
+    ci = 0
     try:
-        matrice = MatriceGenerator(entry, exit, lenght, width, seed, perfect).new_matrice()
-        MazeGenerator().print_maze(matrice)
+        while True:
+            mat_gen = MatriceGenerator(entry, exit, lenght, width, seed,
+                                       perfect)
+            matrice = mat_gen.new_matrice()
+            MazeGenerator().print_maze(matrice, print_path, ci, entry, exit)
+            print("=== A-Maze-Ing ===")
+            print("1. Re-generate a new maze")
+            print("2. Show / Hide the shortest path")
+            print("3. Rotate the wall colours")
+            print("4. Quit")
+            choice: str = input("Choice? (1-4): ")
+            if choice == "1":
+                seed += 1
+            if choice == "2":
+                print_path = True
+            if choice == "3":
+                ci += 1
+                if ci > 7:
+                    ci = 0
+            if choice == "4":
+                return
+            else:
+                print("\x1b[0;31;49m[ERROR] please choose between 1 and 4")
+
     except ValueError as err:
         print(err)
 
@@ -40,6 +65,19 @@ def main() -> None:
         print(x)
 
     init_window(matrice, (1, 1), (width * 2 - 1, lenght * 2 - 1))
+
+
+def main() -> None:
+    print("1. CLI")
+    print("2. GUI (using mlx)")
+    choice: str = input("Choice: ")
+    if choice == "1":
+        cli()
+    elif choice == "2":
+        gui()
+    else:
+        print("\x1b[0;31;49m[ERROR] please choose between 1 and 2")
+        main()
 
 
 if __name__ == '__main__':
