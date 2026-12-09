@@ -32,14 +32,14 @@ def main() -> None:
     except ValueError as err:
         print(err)
 
-    #  for row in matrice:
-    #      for i in range(len(row)):
-    #          if row[i] == 42:
-    #              row[i] = 1
+    for row in matrice:
+        for i in range(len(row)):
+            if row[i] == 42:
+                row[i] = 1
     for x in matrice:
         print(x)
 
-    init_window(matrice, (1, 1), exit)
+    init_window(matrice, (1, 1), (width * 2 - 1, lenght * 2 - 1))
 
 
 if __name__ == '__main__':
