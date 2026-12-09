@@ -4,6 +4,9 @@ from collections import deque
 class MazeManager:
     current_maze: list[list[int]]
 
+    def is_walkable(self, cell: int) -> bool:
+        return cell in [0, 2, 3]
+
     def solve(self, start: tuple[int, int],
               end: tuple[int, int]) -> list[tuple[int, int]]:
         """
@@ -22,7 +25,7 @@ class MazeManager:
             for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)):
                 nx, ny = x + dx, y + dy
                 if (0 <= nx < cols and 0 <= ny < rows
-                        and self.current_maze[ny][nx] == 0
+                        and self.is_walkable(self.current_maze[ny][nx])
                         and (nx, ny) not in parent):
                     parent[(nx, ny)] = x, y
                     queue.append((nx, ny))

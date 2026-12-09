@@ -17,8 +17,8 @@ class Window:
     path_showed: bool
     path: list[tuple[int, int]] | None
     start: tuple[int, int]
-    start_color: int
     end: tuple[int, int]
+    start_color: int
     end_color: int
 
     class MazeInfo:
@@ -109,6 +109,8 @@ class Window:
             for x in range(cols):
                 if maze[y][x] == 1:
                     self.draw_rect(*self._cell_rect(x, y, rows, cols), color)
+                elif maze[y][x] > 1:
+                    self._draw_marker(x, y, self.start_color)
 
     def on_close(self, param: Any) -> None:
         self.w.mlx_loop_exit(self.mlx_ptr)
@@ -138,6 +140,7 @@ class Window:
         cells: list[tuple[int, int, int]] = [(*self.start, self.start_color),
                                              (*self.end, self.end_color)]
         for x, y, color in cells:
+            print(x, y)
             self._draw_marker(x, y, color)
 
     def draw_all(self) -> None:
@@ -146,7 +149,7 @@ class Window:
                           self.get_color())
         self.draw_maze(self.maze_manager.current_maze,
                        self.get_color())
-        self.draw_start_and_end()
+        #  self.draw_start_and_end()
         if self.path_showed:
             self.draw_path(self.path)
 
@@ -158,8 +161,10 @@ class Window:
             #  maze_manager.generate_maze()
         elif keycode == 50:
             if self.path is None:
+                print(self.start, self.end)
                 self.path = self.maze_manager.solve(self.start,
                                                     self.end)
+                print(self.path)
             self.path_showed = not self.path_showed
             self.draw_path(self.path)
         elif keycode == 51:

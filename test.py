@@ -81,7 +81,6 @@ class MatriceGenerator():
 
         return ok
 
-
     def deadend_verif(self, x: int, y: int, matrice: list[list[int]]) -> dict[str, bool]:
         ok: dict[str, bool] = {
             "South": False,
@@ -106,7 +105,6 @@ class MatriceGenerator():
                 ok["West"] = True
 
         return ok
-
 
     def add_42(self, matrice: list[list[int]]) -> list[list[int]]:
         PATTERN_42 = [
@@ -257,7 +255,7 @@ class MatriceGenerator():
             dir = self.rng.choice(list(dirs.keys()))
             path.append(cur.copy())
             matrice, cur = self.draw_path(matrice, dir, cur)
-            
+
         return matrice
 
     def new_matrice(self) -> list[list[int]]:
