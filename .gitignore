@@ -1,2 +1,3 @@
 __pycache__
 a-maze-ing/
+.mypy_cache/
