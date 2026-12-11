@@ -1,7 +1,7 @@
 from window import Window
 # from color import Color
 from maze import MazeManager
-from test import MazeGenerator, MatriceGenerator
+from maze_generator import MazeGenerator, MatriceGenerator
 
 
 def init_window(maze: list[list[int]], start: tuple[int, int],
@@ -15,11 +15,11 @@ def init_window(maze: list[list[int]], start: tuple[int, int],
     window.run()
 
 
-def cli() -> None:
+def tui() -> None:
     try:
         seed = int(input("Entrez votre seed: "))
     except ValueError as err:
-        print(f"\x1b[0;31;49m{err}")
+        print(f"\x1b[0;31;49m{err}\x1b[0;39;49m")
         seed = 42
         print("seed set by default to 42")
     perfect: bool = False
@@ -34,7 +34,7 @@ def cli() -> None:
             mat_gen = MatriceGenerator(entry, exit, lenght, width, seed,
                                        perfect)
             matrice = mat_gen.new_matrice()
-            MazeGenerator().print_maze(matrice, print_path, ci, entry, exit)
+            MazeGenerator().print_maze(matrice, print_path, ci, entry, exit, )
             print("=== A-Maze-Ing ===")
             print("1. Re-generate a new maze")
             print("2. Show / Hide the shortest path")
@@ -43,16 +43,16 @@ def cli() -> None:
             choice: str = input("Choice? (1-4): ")
             if choice == "1":
                 seed += 1
-            if choice == "2":
+            elif choice == "2":
                 print_path = True
-            if choice == "3":
+            elif choice == "3":
                 ci += 1
-                if ci > 7:
+                if ci > 5:
                     ci = 0
-            if choice == "4":
+            elif choice == "4":
                 return
             else:
-                print("\x1b[0;31;49m[ERROR] please choose between 1 and 4")
+                print("\x1b[0;31;49m[ERROR] please choose between 1 and 4\x1b[0;39;49m")
 
     except ValueError as err:
         print(err)
@@ -68,15 +68,15 @@ def cli() -> None:
 
 
 def main() -> None:
-    print("1. CLI")
+    print("1. TUI")
     print("2. GUI (using mlx)")
     choice: str = input("Choice: ")
     if choice == "1":
-        cli()
+        tui()
     elif choice == "2":
         gui()
     else:
-        print("\x1b[0;31;49m[ERROR] please choose between 1 and 2")
+        print("\x1b[0;31;49m[ERROR] please choose between 1 and 2\x1b[0;39;49m")
         main()
 
 
