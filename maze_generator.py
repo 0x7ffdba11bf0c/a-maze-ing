@@ -4,6 +4,57 @@ from maze import MazeManager
 
 class MazeGenerator():
 
+    def solver(self, matrice: list[list[int]],
+               entry: tuple[int, int],
+               exit: tuple[int, int]) -> tuple[list[tuple[int, int]],
+                                               int] | None:
+
+        walls: list[int] = [1, 42]
+        dirs: dict[str, bool] = {}
+        path: list[tuple[int, int]] = []
+        solved: bool = False
+        x: int
+        y: int
+
+        def determine_dir(x: int, y: int,
+                          matrice: list[list[int]]) -> dict[str, bool]:
+            dirs: dict[str, bool] = {
+                "North": False,
+                "South": False,
+                "West": False,
+                "East": False
+            }
+            dx = x + 1
+            dy = y + 1
+            if matrice[y][dx] == 0:
+                dirs["East"] = True
+            if matrice[dy][x] == 0:
+                dirs["South"] = True
+            dx = x - 1
+            dy = y - 1
+            if matrice[y][dx] == 0:
+                dirs["West"] = True
+            if matrice[dy][x] == 0:
+                dirs["North"] = True
+
+        x = entry[0]
+        y = entry[1]
+        while not solved:
+            dirs = determine_dir(x, y, matrice)
+            if dirs:
+                dir = random.choice(dirs)
+                if dir == "North":
+                    y = y - 1
+                elif dir == "South":
+                    y = y + 1
+                elif dir == "East":
+                    x = x + 1
+                elif dir == "West":
+                    x = x - 1
+            if 
+            else:
+                return None
+
     def is_in_path(self, x: int, y: int, path: list[tuple[int, int]]) -> bool:
         for coords in path:
             if x == coords[0] and y == coords[1]:
@@ -40,8 +91,10 @@ class MazeGenerator():
         manager = MazeManager()
         manager.current_maze = matrice
 
-        entry = (entry[0] + 1, entry[1] + 1)
-        exit = (exit[0] - 1, exit[1] - 1)
+#        entry = (entry[0] + 1, entry[1] + 1)
+#        exit = (exit[0] - 1, exit[1] - 1)
+        entry = (1, 1)
+        exit = (39, 39)
         print(f"Entry = {entry}, Exit = {exit}")
         path_coords: list[tuple[int, int]] = manager.solve(entry, exit)
         print(path_coords)

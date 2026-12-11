@@ -44,7 +44,7 @@ def tui() -> None:
             if choice == "1":
                 seed += 1
             elif choice == "2":
-                print_path = True
+                print_path = not print_path
             elif choice == "3":
                 ci += 1
                 if ci > 5:
@@ -65,6 +65,25 @@ def print_error(msg: str):
 def gui() -> None:
     pass
     #  init_window(matrice, (1, 1), (w * 2 - 1, l * 2 - 1))
+        print(err)
+
+
+def gui():
+    try:
+        seed = int(input("Entrez votre seed: "))
+    except ValueError as err:
+        print(f"\x1b[0;31;49m{err}\x1b[0;39;49m")
+        seed = 42
+        print("seed set by default to 42")
+    perfect: bool = False
+    width = 20  # x
+    lenght = 20  # y
+    entry = (0, 0)  # (x, y)
+    exit = (width - 1, lenght - 1)  # (x, y)
+    mat_gen = MatriceGenerator(entry, exit, lenght, width, seed,
+                               perfect)
+    matrice = mat_gen.new_matrice()
+    init_window(matrice, (1, 1), (width * 2 - 1, lenght * 2 - 1))
 
 
 def main() -> None:

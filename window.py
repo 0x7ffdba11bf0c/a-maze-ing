@@ -170,6 +170,7 @@ class Window:
             #  maze_manager.generate_maze()
         elif keycode == 50:
             if self.path is None:
+                print(self.start, self.end)
                 self.path = self.maze_manager.solve(self.start,
                                                     self.end)
             self.path_showed = not self.path_showed
@@ -180,6 +181,7 @@ class Window:
             self.draw_all()
         elif keycode == 52:
             if self.path is None:
+                print(self.start, self.end)
                 self.path = self.maze_manager.solve(self.start,
                                                     self.end)
             process_output(self.maze_manager.current_maze, self.path,

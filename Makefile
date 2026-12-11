@@ -1,13 +1,13 @@
 VENV     = .venv
 PYTHON   = $(VENV)/bin/python
 PIP      = $(VENV)/bin/pip
-MAIN     = a_maze_ing.py
+MAIN     = main.py
 CONFIG   = config.txt
 
 all: install
 
 $(VENV)/bin/activate:
-	python3 -m venv $(VENV)
+	python3 -m a-maze-ing $(VENV)
 
 install: $(VENV)/bin/activate requirements.txt
 	$(PIP) install --upgrade pip
