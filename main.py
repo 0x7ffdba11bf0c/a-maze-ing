@@ -1,7 +1,7 @@
 from window import Window
-# from color import Color
 from maze import MazeManager
 from maze_generator import MazeGenerator, MatriceGenerator
+import parsing
 
 
 def init_window(maze: list[list[int]], start: tuple[int, int],
@@ -52,22 +52,50 @@ def tui() -> None:
             elif choice == "4":
                 return
             else:
-                print("\x1b[0;31;49m[ERROR] please choose between 1 and 4\x1b[0;39;49m")
-
+                print_error("please choose between 1 and 4")
     except ValueError as err:
-        print(err)
+        print_error(err)
 
-    #for row in matrice:
-    #    for i in range(len(row)):
-    #        if row[i] == 42:
-    #            row[i] = 1
-    for x in matrice:
-        print(x)
 
-    init_window(matrice, (1, 1), (width * 2 - 1, lenght * 2 - 1))
+def print_error(msg: str):
+    red: str = '\x1b[0;31;49m'
+    print(f"{red}[ERROR]: {msg}{red}")
+
+
+def gui() -> None:
+    pass
+    #  init_window(matrice, (1, 1), (w * 2 - 1, l * 2 - 1))
 
 
 def main() -> None:
+    infos: dict[str, str] = {}
+    try:
+        infos = parsing.read_config("config.txt")
+    except ValueError as err:
+        print_error(err)
+        infos = {"WIDTH": "20", "HEIGHT": "15", "PERFECT": "False",
+                 "ENTRY": "0, 0", "EXIT": "19, 14"}
+        print("setting default values")
+        return
+    try:
+        seed = int(input("Entrez votre seed: "))
+    except ValueError as err:
+        print_error(err)
+        seed = 42
+        print("seed set by default to 42")
+    try:
+        perf: bool = parsing.parse_bool(infos["PERFECT"])
+        w: int = int(infos["WIDTH"])
+        l: int = int(infos["HEIGHT"])
+        ent: tuple[int, int] = parsing.parse_coords(infos["ENTRY"])
+        ex: tuple[int, int] = parsing.parse_coords(infos["EXIT"])
+    except ValueError as err:
+        print_error(err)
+    try:
+        matrice = MatriceGenerator(ent, ex, l, w, seed, perf).new_matrice()
+        MazeGenerator().print_maze(matrice)
+    except ValueError as err:
+        print_error(err)
     print("1. TUI")
     print("2. GUI (using mlx)")
     choice: str = input("Choice: ")
