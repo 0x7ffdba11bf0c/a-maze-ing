@@ -62,12 +62,6 @@ def print_error(msg: str):
     print(f"{red}[ERROR]: {msg}{red}")
 
 
-def gui() -> None:
-    pass
-    #  init_window(matrice, (1, 1), (w * 2 - 1, l * 2 - 1))
-        print(err)
-
-
 def gui():
     try:
         seed = int(input("Entrez votre seed: "))
@@ -123,7 +117,8 @@ def main() -> None:
     elif choice == "2":
         gui()
     else:
-        print("\x1b[0;31;49m[ERROR] please choose between 1 and 2\x1b[0;39;49m")
+        print("\x1b[0;31;49m[ERROR] please choose between 1 and"
+              " 2\x1b[0;39;49m")
         main()
 
 
