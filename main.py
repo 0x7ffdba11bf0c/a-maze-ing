@@ -19,7 +19,7 @@ def tui() -> None:
     try:
         seed = int(input("Entrez votre seed: "))
     except ValueError as err:
-        print(f"\x1b[0;31;49m{err}\x1b[0;39;49m")
+        print_error(err)
         seed = 42
         print("seed set by default to 42")
     perfect: bool = False
@@ -66,7 +66,7 @@ def gui():
     try:
         seed = int(input("Entrez votre seed: "))
     except ValueError as err:
-        print(f"\x1b[0;31;49m{err}\x1b[0;39;49m")
+        print_error(err)
         seed = 42
         print("seed set by default to 42")
     perfect: bool = False
@@ -117,8 +117,7 @@ def main() -> None:
     elif choice == "2":
         gui()
     else:
-        print("\x1b[0;31;49m[ERROR] please choose between 1 and"
-              " 2\x1b[0;39;49m")
+        print_error("please choose between 1 and")
         main()
 
 
