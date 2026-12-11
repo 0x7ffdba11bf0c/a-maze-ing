@@ -2,6 +2,7 @@ from typing import Any
 from color import Color
 from mlx import Mlx
 from maze import MazeManager
+from output import process_output
 
 
 class Window:
@@ -20,6 +21,7 @@ class Window:
     end: tuple[int, int]
     start_color: int
     end_color: int
+    ft_colors: list[int]
 
     class MazeInfo:
         def __init__(self, x: int, y: int, size: int, thickness: int) -> None:
@@ -52,6 +54,8 @@ class Window:
         self.start_color = Color.rgb(200, 100, 0)
         self.end = end
         self.end_color = Color.rgb(150, 200, 0)
+        self.ft_colors = [Color.rgb(100, 100, 100), Color.rgb(100, 0, 0),
+                          Color.rgb(0, 0, 100), Color.rgb(0, 100, 0)]
 
     def run(self) -> None:
         self.w.mlx_loop(self.mlx_ptr)
@@ -113,6 +117,9 @@ class Window:
                     self._draw_marker(x, y, self.start_color)
                 elif maze[y][x] == 3:
                     self._draw_marker(x, y, self.end_color)
+                elif maze[y][x] == 42:
+                    self.draw_rect(*self._cell_rect(x, y, rows, cols),
+                                   self.ft_colors[self.color_index])
 
     def on_close(self, param: Any) -> None:
         self.w.mlx_loop_exit(self.mlx_ptr)
@@ -163,22 +170,18 @@ class Window:
             #  maze_manager.generate_maze()
         elif keycode == 50:
             if self.path is None:
-                print(self.start, self.end)
                 self.path = self.maze_manager.solve(self.start,
                                                     self.end)
-                print(self.path)
             self.path_showed = not self.path_showed
             self.draw_path(self.path)
-            sx, sy = self.start
-            ex, ey = self.end
-            m = self.maze_manager.current_maze
-            print("start:", self.start, "->", m[sy][sx])   # doit afficher 2
-            print("end:", self.end, "->", m[ey][ex])       # doit afficher 3
-            print("taille grille:", len(m[0]), "x", len(m))
-            print("longueur chemin:", len(self.path))
         elif keycode == 51:
             self.w.mlx_clear_window(self.mlx_ptr, self.win_ptr)
             self.next_color()
             self.draw_all()
         elif keycode == 52:
+            if self.path is None:
+                self.path = self.maze_manager.solve(self.start,
+                                                    self.end)
+            process_output(self.maze_manager.current_maze, self.path,
+                           self.start, self.end)
             self.w.mlx_loop_exit(self.mlx_ptr)

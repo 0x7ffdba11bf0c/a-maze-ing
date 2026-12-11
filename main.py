@@ -32,10 +32,10 @@ def main() -> None:
     except ValueError as err:
         print(err)
 
-    for row in matrice:
-        for i in range(len(row)):
-            if row[i] == 42:
-                row[i] = 1
+    #for row in matrice:
+    #    for i in range(len(row)):
+    #        if row[i] == 42:
+    #            row[i] = 1
     for x in matrice:
         print(x)
 
