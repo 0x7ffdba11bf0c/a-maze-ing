@@ -1,0 +1,6 @@
+WIDTH=20
+asd
+HEIGHT=15
+ENTRY=0, 0
+EXIT=19, 14
+PERFECT=false
