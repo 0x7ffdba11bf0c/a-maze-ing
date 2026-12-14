@@ -34,25 +34,32 @@ class Window:
                  start: tuple[int, int], end: tuple[int, int],
                  x: int, y: int, size: int, thickness: int,
                  maze: list[list[int]]) -> None:
+        #  Window vars
         self.width = width
         self.height = height
         self.w = Mlx()
         self.mlx_ptr = self.w.mlx_init()
         self.win_ptr = self.w.mlx_new_window(self.mlx_ptr, width, height,
                                              window_name)
+
+        #  Window Event
         self.w.mlx_hook(self.win_ptr, 33, 0, self.on_close, None)
         self.w.mlx_key_hook(self.win_ptr, self.on_key, None)
-        self.colors = [Color.WHITE, Color.RED, Color.BLUE, Color.GREEN]
-        self.path_colors = [Color.rgb(200, 200, 200), Color.rgb(200, 0, 0),
-                            Color.rgb(0, 0, 200), Color.rgb(0, 200, 0)]
-        self.color_index = 0
+
+        # Maze infos
         self.maze_manager = MazeManager(maze)
         self.maze_info = self.MazeInfo(x, y, size, thickness)
+        self.start = start
+        self.end = end
+
+        #  Path
         self.path_showed = False
         self.path = None
-        self.start = start
+
+        #  Colors
+        self.color_index = 0
+        self.colors = [Color.WHITE, Color.RED, Color.BLUE, Color.GREEN]
         self.start_color = Color.rgb(200, 100, 0)
-        self.end = end
         self.end_color = Color.rgb(150, 200, 0)
         self.ft_colors = [Color.rgb(100, 100, 100), Color.rgb(100, 0, 0),
                           Color.rgb(0, 0, 100), Color.rgb(0, 100, 0)]
@@ -131,8 +138,9 @@ class Window:
                 elif maze[y][x] == 3:
                     self._draw_marker(x, y, self.end_color)
                 elif maze[y][x] == 42:
-                    self.draw_rect(*self._cell_rect(x, y, rows, cols),
-                                   self.ft_colors[self.color_index])
+                    fill = (color if self._is_42_edge(maze, x, y)
+                            else self.get_path_color())
+                    self.draw_rect(*self._cell_rect(x, y, rows, cols), fill)
 
     def on_close(self, param: Any) -> None:
         self.w.mlx_loop_exit(self.mlx_ptr)
@@ -152,6 +160,17 @@ class Window:
         inset = max(1, min(w, h) // 4)
         self.draw_rect(left + inset, top + inset,
                        w - 2 * inset, h - 2 * inset, color)
+
+    def _is_42_edge(self, maze: list[list[int]], x: int, y: int) -> bool:
+        rows, cols = len(maze), len(maze[0])
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < cols and 0 <= ny < rows):
+                    return True
+                if maze[ny][nx] != 42:
+                    return True
+        return False
 
     def draw_path(self, path: list[tuple[int, int]]) -> None:
         if not path:
