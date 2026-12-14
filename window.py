@@ -1,7 +1,7 @@
 from typing import Any
 from color import Color
 from mlx import Mlx
-from maze import MazeManager
+from mazeManager import MazeManager
 
 
 class Window:
@@ -13,7 +13,7 @@ class Window:
     colors: list[int]
     path_colors: list[int]
     color_index: int
-    maze_manager: MazeManager
+    manager: MazeManager
     path_showed: bool
     path: list[tuple[int, int]] | None
     start: tuple[int, int]
@@ -33,7 +33,7 @@ class Window:
     def __init__(self, width: int, height: int, window_name: str,
                  start: tuple[int, int], end: tuple[int, int],
                  x: int, y: int, size: int, thickness: int,
-                 maze: list[list[int]]) -> None:
+                 maze: list[list[int]], manager: MazeManager) -> None:
         #  Window vars
         self.width = width
         self.height = height
@@ -47,7 +47,7 @@ class Window:
         self.w.mlx_key_hook(self.win_ptr, self.on_key, None)
 
         # Maze infos
-        self.maze_manager = MazeManager(maze)
+        self.manager = manager
         self.maze_info = self.MazeInfo(x, y, size, thickness)
         self.start = start
         self.end = end
@@ -67,9 +67,9 @@ class Window:
     def run(self) -> tuple[list[list[int]], list[tuple[int, int]]]:
         self.w.mlx_loop(self.mlx_ptr)
         if self.path is None:
-            self.path = self.maze_manager.solve(self.start,
-                                                self.end)
-        return (self.maze_manager.current_maze, self.path)
+            self.path = self.manager.solve(self.start,
+                                           self.end)
+        return (self.manager.current_maze, self.path)
 
     def _swap_rb(self, color: int) -> int:
         alpha = color & 0xFF000000
@@ -123,7 +123,7 @@ class Window:
         return left, top, right - left, bottom - top
 
     def _center(self, x: int, y: int) -> tuple[int, int]:
-        maze = self.maze_manager.current_maze
+        maze = self.manager.current_maze
         left, top, w, h = self._cell_rect(x, y, len(maze), len(maze[0]))
         return left + w // 2, top + h // 2
 
@@ -155,7 +155,7 @@ class Window:
         self.color_index = (self.color_index + 1) % len(self.colors)
 
     def _draw_marker(self, x: int, y: int, color: int) -> None:
-        maze = self.maze_manager.current_maze
+        maze = self.manager.current_maze
         left, top, w, h = self._cell_rect(x, y, len(maze), len(maze[0]))
         inset = max(1, min(w, h) // 4)
         self.draw_rect(left + inset, top + inset,
@@ -193,32 +193,30 @@ class Window:
             self._draw_marker(x, y, color)
 
     def draw_all(self) -> None:
+        self.w.mlx_clear_window(self.mlx_ptr, self.win_ptr)
         self.draw_outline(self.maze_info.x, self.maze_info.y,
                           self.maze_info.size, self.maze_info.thickness,
                           self.get_color())
-        self.draw_maze(self.maze_manager.current_maze,
+        self.draw_maze(self.manager.current_maze,
                        self.get_color())
         if self.path_showed:
             self.draw_path(self.path)
 
     def on_key(self, keycode: int, param: Any) -> None:
         if keycode == 49:
-            print("1")
             self.path = None
             self.path_showed = False
-            #  maze_manager.generate_maze()
+            self.manager.generate()
+            self.draw_all()
         elif keycode == 50:
             if self.path is None:
-                self.path = self.maze_manager.solve(self.start,
-                                                    self.end)
+                self.path = self.manager.solve()
             self.path_showed = not self.path_showed
             self.draw_path(self.path)
         elif keycode == 51:
-            self.w.mlx_clear_window(self.mlx_ptr, self.win_ptr)
             self.next_color()
             self.draw_all()
         elif keycode == 52:
             if self.path is None:
-                self.path = self.maze_manager.solve(self.start,
-                                                    self.end)
+                self.path = self.manager.solve()
             self.w.mlx_loop_exit(self.mlx_ptr)

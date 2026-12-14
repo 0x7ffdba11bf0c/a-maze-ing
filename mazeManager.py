@@ -1,17 +1,87 @@
 import random
-from maze import MazeManager
+from collections import deque
 
 
-class MazeGenerator():
+class MazeManager:
+    current_maze: list[list[int]]
+
+    def __init__(self, width: int, lenght: int,
+                 entry: tuple[int, int], exit: tuple[int, int],
+                 seed: int, perfect: bool) -> None:
+        self.width: int = width
+        self.lenght: int = lenght
+        self.w: int = 2 * width + 1
+        self.h: int = 2 * lenght + 1
+        self.entry: tuple[int, int] = entry
+        self.exit: tuple[int, int] = exit
+        self._entryx: int = 2 * entry[0] + 1
+        self._entryy: int = 2 * entry[1] + 1
+        self._exitx: int = 2 * exit[0] + 1
+        self._exity: int = 2 * exit[1] + 1
+        self.en: dict[str, list[int]] = {
+            "entry": [self._entryx, self._entryy],
+            "exit": [self._exitx, self._exity]
+        }
+        self.perfect: bool = perfect
+        self.seed: int = seed
+        self.rng = random.Random(seed)
+        self.current_maze = []
+
+    @property
+    def matrix_entry(self) -> tuple[int, int]:
+        return self._entryx, self._entryy
+
+    @property
+    def matrix_exit(self) -> tuple[int, int]:
+        return self._exitx, self._exity
+
+    def generate(self, seed: int | None = None) -> list[list[int]]:
+        """Génère (ou régénère) le labyrinthe et le stocke dans current_maze."""
+        if seed is not None:
+            self.seed = seed
+        else:
+            self.seed += 1
+        self.rng = random.Random(self.seed)
+        self.current_maze = self._build()
+        return self.current_maze
+
+    def solve(self) -> list[tuple[int, int]]:
+        """Plus court chemin entrée -> sortie, extrémités exclues ([] si aucun)."""
+        start, end = self.matrix_entry, self.matrix_exit
+        maze = self.current_maze
+        rows, cols = len(maze), len(maze[0])
+        parent: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+        queue: deque[tuple[int, int]] = deque([start])
+        while queue:
+            x, y = queue.popleft()
+            if (x, y) == end:
+                break
+            for dx, dy in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+                nx, ny = x + dx, y + dy
+                if (0 <= nx < cols and 0 <= ny < rows
+                        and maze[ny][nx] in (0, 2, 3)
+                        and (nx, ny) not in parent):
+                    parent[(nx, ny)] = (x, y)
+                    queue.append((nx, ny))
+        if end not in parent:
+            return []
+        path: list[tuple[int, int]] = []
+        cell: tuple[int, int] | None = end
+        while cell is not None:
+            if cell not in (start, end):
+                path.append(cell)
+            cell = parent[cell]
+        path.reverse()
+        return path
+
+    def _build(self) -> list[list[int]]:
+        return self.new_matrice()
 
     def solver(self, matrice: list[list[int]],
                entry: tuple[int, int],
                exit: tuple[int, int]) -> tuple[list[tuple[int, int]],
                                                int] | None:
-
-        walls: list[int] = [1, 42]
         dirs: dict[str, bool] = {}
-        path: list[tuple[int, int]] = []
         solved: bool = False
         x: int
         y: int
@@ -87,10 +157,9 @@ class MazeGenerator():
             "Cyan": "\x1b[0;36;49m",
             "White": "\x1b[0;37;49m"
         }
-        manager = MazeManager(matrice)
         m_entry = (2 * entry[0] + 1, 2 * entry[1] + 1)
         m_exit = (2 * exit[0] + 1, 2 * exit[1] + 1)
-        path_set = set(manager.solve(m_entry, m_exit))
+        path_set = set(self.solve())
 
         for y, row in enumerate(matrice):
             for x, case in enumerate(row):
@@ -109,28 +178,6 @@ class MazeGenerator():
                 else:
                     print("[ERROR] The matrice given as parameter is invalid")
             print()
-
-
-class MatriceGenerator():
-
-    def __init__(self, entry: tuple[int, int], exit: tuple[int, int], lenght: int, width: int, s: int, perfect: bool):
-        self.width: int = width
-        self.lenght: int = lenght
-        self.w: int = 2 * width + 1
-        self.h: int = 2 * lenght + 1
-        self._entryx: int = 2 * entry[0] + 1
-        self._entryy: int = 2 * entry[1] + 1
-        self._exitx: int = 2 * exit[0] + 1
-        self._exity: int = 2 * exit[1] + 1
-        self.entry: tuple[int, int] = entry
-        self.exit: tuple[int, int] = exit
-        self.perfect: bool = perfect
-        self.seed: int = s
-        self.en: dict[str, list[int]] = {
-            "entry": [self._entryx, self._entryy],
-            "exit": [self._exitx, self._exity]
-        }
-        self.rng = random.Random(s)
 
     def coord_verif(self, x: int, y: int, matrice: list[list[int]]) -> dict[str, bool]:
         ok: dict[str, bool] = {
