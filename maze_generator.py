@@ -51,7 +51,6 @@ class MazeGenerator():
                     x = x + 1
                 elif dir == "West":
                     x = x - 1
-            if 
             else:
                 return None
 
@@ -88,28 +87,16 @@ class MazeGenerator():
             "Cyan": "\x1b[0;36;49m",
             "White": "\x1b[0;37;49m"
         }
-        manager = MazeManager()
-        manager.current_maze = matrice
+        manager = MazeManager(matrice)
+        m_entry = (2 * entry[0] + 1, 2 * entry[1] + 1)
+        m_exit = (2 * exit[0] + 1, 2 * exit[1] + 1)
+        path_set = set(manager.solve(m_entry, m_exit))
 
-#        entry = (entry[0] + 1, entry[1] + 1)
-#        exit = (exit[0] - 1, exit[1] - 1)
-        entry = (1, 1)
-        exit = (39, 39)
-        print(f"Entry = {entry}, Exit = {exit}")
-        path_coords: list[tuple[int, int]] = manager.solve(entry, exit)
-        print(path_coords)
-        print(f"Path: {path}")
-
-        if path:
-            for y in range(len(matrice)):
-                for x in range(len(matrice[0])):
-                    if self.is_in_path(y, x, path_coords):
-                        matrice[y][x] = 7
-        for x in matrice:
-            print(x)
-        for row in matrice:
-            for case in row:
-                if case == 0:
+        for y, row in enumerate(matrice):
+            for x, case in enumerate(row):
+                if path and (x, y) in path_set:
+                    print(tileset["soluce"], end="")
+                elif case == 0:
                     print(tileset["path"], end="")
                 elif case == 1:
                     print(colors[color[ci]] + tileset["wall"], end="")
@@ -117,10 +104,6 @@ class MazeGenerator():
                     print(tileset["entry"], end="")
                 elif case == 3:
                     print(tileset["exit"], end="")
-                elif case == 4:
-                    print(tileset["soluce"], end="")
-                elif case == 7:
-                    print(tileset["soluce"], end="")
                 elif case == 42:
                     print(colors["Black"] + tileset["wall"], end="")
                 else:
@@ -337,7 +320,7 @@ class MatriceGenerator():
             dirs = {
                 k: v
                 for k, v in dirs.items()
-                if v != False
+                if v is not False
             }
             if not dirs:
                 if not path:

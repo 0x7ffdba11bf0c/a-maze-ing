@@ -4,6 +4,9 @@ from collections import deque
 class MazeManager:
     current_maze: list[list[int]]
 
+    def __init__(self, maze: list[list[int]]):
+        self.current_maze = maze
+
     def is_walkable(self, cell: int) -> bool:
         return cell in [0, 2, 3]
 

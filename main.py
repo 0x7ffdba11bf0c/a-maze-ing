@@ -2,59 +2,45 @@ from window import Window
 from maze import MazeManager
 from maze_generator import MazeGenerator, MatriceGenerator
 import parsing
+from output import process_output
 
 
 def init_window(maze: list[list[int]], start: tuple[int, int],
-                end: tuple[int, int]):
-    maze_manager: MazeManager = MazeManager()
-    maze_manager.current_maze = maze
-
-    window: Window = Window(600, 650, "A-Maze-ing", start, end, 10, 10, 580, 5)
-    window.maze_manager = maze_manager
+                end: tuple[int, int]) -> tuple[list[list[int]],
+                                               list[tuple[int, int]]]:
+    window: Window = Window(600, 500, "A-Maze-ing", start, end,
+                            10, -50, 580, 5, maze)
     window.draw_all()
-    window.run()
+    return window.run()
 
 
-def tui() -> None:
-    try:
-        seed = int(input("Entrez votre seed: "))
-    except ValueError as err:
-        print_error(err)
-        seed = 42
-        print("seed set by default to 42")
-    perfect: bool = False
-    width = 20  # x
-    lenght = 20  # y
-    entry = (0, 0)  # (x, y)
-    exit = (width - 1, lenght - 1)  # (x, y)
+def tui(seed: int, entry: tuple[int, int], exit: tuple[int, int],
+        width: int, lenght: int, perfect: bool
+        ) -> tuple[list[list[int]], list[tuple[int, int]]]:
     print_path: bool = False
     ci = 0
-    try:
-        while True:
-            mat_gen = MatriceGenerator(entry, exit, lenght, width, seed,
-                                       perfect)
-            matrice = mat_gen.new_matrice()
-            MazeGenerator().print_maze(matrice, print_path, ci, entry, exit, )
-            print("=== A-Maze-Ing ===")
-            print("1. Re-generate a new maze")
-            print("2. Show / Hide the shortest path")
-            print("3. Rotate the wall colours")
-            print("4. Quit")
-            choice: str = input("Choice? (1-4): ")
-            if choice == "1":
-                seed += 1
-            elif choice == "2":
-                print_path = not print_path
-            elif choice == "3":
-                ci += 1
-                if ci > 5:
-                    ci = 0
-            elif choice == "4":
-                return
-            else:
-                print_error("please choose between 1 and 4")
-    except ValueError as err:
-        print_error(err)
+    while True:
+        matrice = MatriceGenerator(entry, exit, lenght, width, seed,
+                                   perfect).new_matrice()
+        MazeGenerator().print_maze(matrice, print_path, ci, entry, exit)
+        print("=== A-Maze-Ing ===")
+        print("1. Re-generate a new maze")
+        print("2. Show / Hide the shortest path")
+        print("3. Rotate the wall colours")
+        print("4. Quit")
+        choice: str = input("Choice? (1-4): ")
+        if choice == "1":
+            seed += 1
+        elif choice == "2":
+            print_path = not print_path
+        elif choice == "3":
+            ci = (ci + 1) % 6
+        elif choice == "4":
+            m_entry = (2 * entry[0] + 1, 2 * entry[1] + 1)
+            m_exit = (2 * exit[0] + 1, 2 * exit[1] + 1)
+            return matrice, MazeManager(matrice).solve(m_entry, m_exit)
+        else:
+            print_error("please choose between 1 and 4")
 
 
 def print_error(msg: str):
@@ -62,26 +48,15 @@ def print_error(msg: str):
     print(f"{red}[ERROR]: {msg}{red}")
 
 
-def gui():
-    try:
-        seed = int(input("Entrez votre seed: "))
-    except ValueError as err:
-        print_error(err)
-        seed = 42
-        print("seed set by default to 42")
-    perfect: bool = False
-    width = 20  # x
-    lenght = 20  # y
-    entry = (0, 0)  # (x, y)
-    exit = (width - 1, lenght - 1)  # (x, y)
-    mat_gen = MatriceGenerator(entry, exit, lenght, width, seed,
-                               perfect)
-    matrice = mat_gen.new_matrice()
-    init_window(matrice, (1, 1), (width * 2 - 1, lenght * 2 - 1))
+def gui(matrice: list[list[int]], start: tuple[int, int],
+        end: tuple[int, int]) -> tuple[list[list[int]], list[tuple[int, int]]]:
+    return init_window(matrice, (2 * start[0] + 1, 2 * start[1] + 1),
+                       (2 * end[0] + 1, 2 * end[1] + 1))
 
 
 def main() -> None:
     infos: dict[str, str] = {}
+    res: tuple[list[list[int]], list[tuple[int, int]]]
     try:
         infos = parsing.read_config("config.txt")
     except ValueError as err:
@@ -104,21 +79,25 @@ def main() -> None:
         ex: tuple[int, int] = parsing.parse_coords(infos["EXIT"])
     except ValueError as err:
         print_error(err)
+        return
     try:
         matrice = MatriceGenerator(ent, ex, l, w, seed, perf).new_matrice()
-        MazeGenerator().print_maze(matrice)
     except ValueError as err:
         print_error(err)
+        return
     print("1. TUI")
     print("2. GUI (using mlx)")
     choice: str = input("Choice: ")
     if choice == "1":
-        tui()
+        res = tui(seed, ent, ex, w, l, perf)
     elif choice == "2":
-        gui()
+        res = gui(matrice, ent, ex)
     else:
-        print_error("please choose between 1 and")
+        print_error("please choose between 1 and 2")
         main()
+    process_output(res[0], res[1],
+                   (2 * ent[0] + 1, 2 * ent[1] + 1),
+                   (2 * ex[0] + 1, 2 * ex[1] + 1))
 
 
 if __name__ == '__main__':
