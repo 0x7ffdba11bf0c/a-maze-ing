@@ -58,7 +58,7 @@ def main() -> None:
     try:
         infos = parsing.read_config("config.txt")
     except ValueError as err:
-        print_error(err)
+        print_error(str(err))
         infos = {"WIDTH": "20", "HEIGHT": "15", "PERFECT": "False",
                  "ENTRY": "0, 0", "EXIT": "19, 14"}
         print("setting default values")
@@ -66,7 +66,7 @@ def main() -> None:
     try:
         seed = int(input("Entrez votre seed: "))
     except ValueError as err:
-        print_error(err)
+        print_error(str(err))
         seed = 42
         print("seed set by default to 42")
     try:
@@ -77,12 +77,12 @@ def main() -> None:
         ex: tuple[int, int] = parsing.parse_coords(infos["EXIT"])
         manager = MazeManager(w, l, ent, ex, seed, perf)
     except ValueError as err:
-        print_error(err)
+        print_error(str(err))
         return
     try:
         matrice = manager.generate()
     except ValueError as err:
-        print_error(err)
+        print_error(str(err))
         return
     print("1. TUI")
     print("2. GUI (using mlx)")

@@ -67,8 +67,7 @@ class Window:
     def run(self) -> tuple[list[list[int]], list[tuple[int, int]]]:
         self.w.mlx_loop(self.mlx_ptr)
         if self.path is None:
-            self.path = self.manager.solve(self.start,
-                                           self.end)
+            self.path = self.manager.solve()
         return (self.manager.current_maze, self.path)
 
     def _swap_rb(self, color: int) -> int:
@@ -172,7 +171,7 @@ class Window:
                     return True
         return False
 
-    def draw_path(self, path: list[tuple[int, int]]) -> None:
+    def draw_path(self, path: list[tuple[int, int]] | None) -> None:
         if not path:
             return
         color = self.get_path_color() if self.path_showed else Color.BLACK

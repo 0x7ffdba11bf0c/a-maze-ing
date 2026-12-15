@@ -36,7 +36,9 @@ class MazeManager:
         return self._exitx, self._exity
 
     def generate(self, seed: int | None = None) -> list[list[int]]:
-        """Génère (ou régénère) le labyrinthe et le stocke dans current_maze."""
+        """
+        Génère (ou régénère) le labyrinthe et le stocke dans current_maze.
+        """
         if seed is not None:
             self.seed = seed
         else:
@@ -46,7 +48,10 @@ class MazeManager:
         return self.current_maze
 
     def solve(self) -> list[tuple[int, int]]:
-        """Plus court chemin entrée -> sortie, extrémités exclues ([] si aucun)."""
+        """
+        Plus court chemin entrée -> sortie, extrémités exclues
+        ([] si aucun).
+        """
         start, end = self.matrix_entry, self.matrix_exit
         maze = self.current_maze
         rows, cols = len(maze), len(maze[0])
@@ -76,53 +81,6 @@ class MazeManager:
 
     def _build(self) -> list[list[int]]:
         return self.new_matrice()
-
-    def solver(self, matrice: list[list[int]],
-               entry: tuple[int, int],
-               exit: tuple[int, int]) -> tuple[list[tuple[int, int]],
-                                               int] | None:
-        dirs: dict[str, bool] = {}
-        solved: bool = False
-        x: int
-        y: int
-
-        def determine_dir(x: int, y: int,
-                          matrice: list[list[int]]) -> dict[str, bool]:
-            dirs: dict[str, bool] = {
-                "North": False,
-                "South": False,
-                "West": False,
-                "East": False
-            }
-            dx = x + 1
-            dy = y + 1
-            if matrice[y][dx] == 0:
-                dirs["East"] = True
-            if matrice[dy][x] == 0:
-                dirs["South"] = True
-            dx = x - 1
-            dy = y - 1
-            if matrice[y][dx] == 0:
-                dirs["West"] = True
-            if matrice[dy][x] == 0:
-                dirs["North"] = True
-
-        x = entry[0]
-        y = entry[1]
-        while not solved:
-            dirs = determine_dir(x, y, matrice)
-            if dirs:
-                dir = random.choice(dirs)
-                if dir == "North":
-                    y = y - 1
-                elif dir == "South":
-                    y = y + 1
-                elif dir == "East":
-                    x = x + 1
-                elif dir == "West":
-                    x = x - 1
-            else:
-                return None
 
     def is_in_path(self, x: int, y: int, path: list[tuple[int, int]]) -> bool:
         for coords in path:
@@ -157,8 +115,6 @@ class MazeManager:
             "Cyan": "\x1b[0;36;49m",
             "White": "\x1b[0;37;49m"
         }
-        m_entry = (2 * entry[0] + 1, 2 * entry[1] + 1)
-        m_exit = (2 * exit[0] + 1, 2 * exit[1] + 1)
         path_set = set(self.solve())
 
         for y, row in enumerate(matrice):
@@ -179,7 +135,8 @@ class MazeManager:
                     print("[ERROR] The matrice given as parameter is invalid")
             print()
 
-    def coord_verif(self, x: int, y: int, matrice: list[list[int]]) -> dict[str, bool]:
+    def coord_verif(self, x: int, y: int, matrice: list[list[int]]
+                    ) -> dict[str, bool]:
         ok: dict[str, bool] = {
             "South": False,
             "North": False,
@@ -204,7 +161,8 @@ class MazeManager:
 
         return ok
 
-    def deadend_verif(self, x: int, y: int, matrice: list[list[int]]) -> dict[str, bool]:
+    def deadend_verif(self, x: int, y: int, matrice: list[list[int]]
+                      ) -> dict[str, bool]:
         ok: dict[str, bool] = {
             "South": False,
             "North": False,
@@ -214,18 +172,22 @@ class MazeManager:
         w: int = len(matrice)
         l: int = len(matrice[0])
 
-        if y - 2 > 0:
-            if matrice[y - 1][x] == 1 and not self.is_blocked(matrice[y - 2][x]):
-                ok["North"] = True
-        if y + 2 < w - 1:
-            if matrice[y + 1][x] == 1 and not self.is_blocked(matrice[y + 2][x]):
-                ok["South"] = True
-        if x + 2 < l - 1:
-            if matrice[y][x + 1] == 1 and not self.is_blocked(matrice[y][x + 2]):
-                ok["East"] = True
-        if x - 2 > 0:
-            if matrice[y][x - 1] == 1 and not self.is_blocked(matrice[y][x - 2]):
-                ok["West"] = True
+        if (y - 2 > 0 and
+                matrice[y - 1][x] == 1 and not
+                self.is_blocked(matrice[y - 2][x])):
+            ok["North"] = True
+        if (y + 2 < w - 1 and
+                matrice[y + 1][x] == 1 and not
+                self.is_blocked(matrice[y + 2][x])):
+            ok["South"] = True
+        if (x + 2 < l - 1 and
+                matrice[y][x + 1] == 1 and not
+                self.is_blocked(matrice[y][x + 2])):
+            ok["East"] = True
+        if (x - 2 > 0 and
+                matrice[y][x - 1] == 1 and not
+                self.is_blocked(matrice[y][x - 2])):
+            ok["West"] = True
 
         return ok
 
@@ -241,7 +203,7 @@ class MazeManager:
         pat_w: int = len(PATTERN_42[0])
 
         if self.lenght < pat_h + 2 or self.width < pat_w + 2:
-            raise ValueError("\x1b[0;31;49m[ERROR] maze too small to draw the '42' pattern\x1b[0;39;49m")
+            raise ValueError("maze too small to draw the '42' pattern")
 
         start_cx: int = self.width // 2 - pat_w // 2
         start_cy: int = self.lenght // 2 - pat_h // 2
@@ -284,7 +246,8 @@ class MazeManager:
                     edges += 1
         return edges - cells + 1
 
-    def draw_path(self, matrice: list[list[int]], dir: str, cur: list[int]) -> tuple[list[list[int]], list[int]]:
+    def draw_path(self, matrice: list[list[int]], dir: str, cur: list[int]
+                  ) -> tuple[list[list[int]], list[int]]:
         x: int = cur[0]
         y: int = cur[1]
         if dir == "South":
@@ -320,7 +283,8 @@ class MazeManager:
             changed = matrice != before
         return matrice
 
-    def link(self, matrice: list[list[int]], cur: list[int]) -> list[list[int]]:
+    def link(self, matrice: list[list[int]], cur: list[int]
+             ) -> list[list[int]]:
         x: int = cur[0]
         y: int = cur[1]
         opposite: dict[str, str] = {
@@ -396,13 +360,13 @@ class MazeManager:
             matrice.append(row)
         matrice = self.add_42(matrice)
 
-        for name, (cx, cy) in cells.items():
-            if not (0 <= cx < self.width and 0 <= cy < self.lenght):
-                raise ValueError(f"\x1b[0;31;49m{name} {cx},{cy} is outside the maze\x1b[0;39;49m")
-            if matrice[2 * cy + 1][2 * cx + 1] == 42:
-                raise ValueError(f"\x1b[0;31;49m{name} {cx},{cy} is inside the '42' pattern\x1b[0;39;49m")
+        for name, (x, y) in cells.items():
+            if not (0 <= x < self.width and 0 <= y < self.lenght):
+                raise ValueError(f"{name} {x},{y} is outside the maze")
+            if matrice[2 * y + 1][2 * x + 1] == 42:
+                raise ValueError(f"{name} {x},{y} is inside the '42' pattern")
         if self.entry == self.exit:
-            raise ValueError("\x1b[0;31;49mENTRY and EXIT must be different\x1b[0;39;49m")
+            raise ValueError("ENTRY and EXIT must be different")
         matrice[self._entryy][self._entryx] = 0
         matrice = self.path_gen(matrice)
         matrice[self._entryy][self._entryx] = 2
